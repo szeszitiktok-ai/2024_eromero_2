@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skills Junior 2024 – Megismételt Erőmérő Teszt</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;color:#222;min-height:100vh}
+.top-bar{background:#0f1e3d;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.top-bar h1{font-size:1.1rem;font-weight:700;letter-spacing:.3px}
+.top-bar .badge{background:#1a3a6b;border-radius:20px;padding:4px 14px;font-size:.85rem;color:#a8c4f0}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px}
+.score-row{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.pill{border-radius:20px;padding:6px 18px;font-size:.92rem;font-weight:600}
+.pill-ok{background:#d4edda;color:#1a5c2a}
+.pill-err{background:#f8d7da;color:#7a1a1a}
+.pill-tot{background:#e2e8f0;color:#2d3748}
+.progress-wrap{background:#dde3ec;border-radius:8px;height:10px;margin-bottom:22px;overflow:hidden}
+.progress-bar{background:#3a6fd8;height:100%;border-radius:8px;transition:width .4s}
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:22px 24px;margin-bottom:20px}
+.qnum{display:inline-block;background:#0f1e3d;color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-size:.85rem;font-weight:700;margin-bottom:10px}
+.qtext{font-size:1rem;line-height:1.6;margin-bottom:12px;font-weight:500}
+.qcode{background:#1e1e2e;color:#cdd6f4;border-radius:8px;padding:12px 16px;font-family:monospace;font-size:.88rem;white-space:pre;overflow-x:auto;margin-bottom:12px;line-height:1.5}
+.opt{display:block;width:100%;text-align:left;border:2px solid #d0d7e2;border-radius:8px;padding:10px 16px;margin-bottom:8px;cursor:pointer;background:#fff;font-size:.93rem;transition:background .15s,border-color .15s;font-family:inherit}
+.opt:hover:not(:disabled){background:#f0f4ff;border-color:#3a6fd8}
+.opt.correct{background:#d4edda!important;border-color:#3a9e5f!important;color:#1a5c2a!important;font-weight:600}
+.opt.wrong{background:#f8d7da!important;border-color:#d9534f!important;color:#7a1a1a!important}
+.opt:disabled{cursor:default}
+.exp-box{background:#f8f9fb;border-left:4px solid #3a6fd8;border-radius:0 8px 8px 0;padding:12px 16px;margin-top:12px;font-size:.92rem;line-height:1.6;display:none}
+.exp-box.show{display:block}
+.exp-ok{color:#1a5c2a;font-weight:600}
+.exp-err{color:#7a1a1a;font-weight:600}
+.img-note{background:#fff8e1;border-left:4px solid #f0a500;border-radius:0 8px 8px 0;padding:8px 14px;margin:0 0 12px;font-size:.9rem;color:#7a5500;font-weight:500}
+.chk-btn{background:#3a6fd8;color:#fff;border:none;border-radius:8px;padding:10px 24px;cursor:pointer;font-size:.95rem;font-weight:600;margin-top:8px;transition:background .15s;font-family:inherit}
+.chk-btn:hover{background:#2a5fc8}
+.chk-btn:disabled{background:#aaa;cursor:default}
+.fill-inp{border:2px solid #d0d7e2;border-radius:8px;padding:8px 14px;font-size:.95rem;width:100%;margin-bottom:8px;font-family:inherit}
+.fill-inp.correct{background:#d4edda;border-color:#3a9e5f;color:#1a5c2a;font-weight:600}
+.fill-inp.wrong{background:#f8d7da;border-color:#d9534f;color:#7a1a1a}
+.match-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.match-label{font-size:.93rem;min-width:200px;line-height:1.4}
+.match-sel{border:2px solid #d0d7e2;border-radius:8px;padding:8px 12px;font-size:.9rem;background:#fff;cursor:pointer;font-family:inherit;flex:1;min-width:140px}
+.match-sel.correct{background:#d4edda;border-color:#3a9e5f;color:#1a5c2a;font-weight:600}
+.match-sel.wrong{background:#f8d7da;border-color:#d9534f;color:#7a1a1a}
+.result-div{background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:32px;text-align:center;display:none}
+.result-div h2{font-size:1.5rem;margin-bottom:12px;color:#0f1e3d}
+.result-div .big-score{font-size:3rem;font-weight:700;color:#3a6fd8;margin:16px 0}
+.restart-btn{background:#0f1e3d;color:#fff;border:none;border-radius:8px;padding:12px 32px;cursor:pointer;font-size:1rem;font-weight:600;margin-top:16px;transition:background .15s;font-family:inherit}
+.restart-btn:hover{background:#1a3a6b}
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>Skills Junior 2024 – Webfejlesztő (Megismételt elődöntő)</h1>
+  <span class="badge">Erőmérő Teszt · 18 kérdés</span>
+</div>
+<div class="wrap">
+  <div class="score-row">
+    <span class="pill pill-ok" id="scoreOk">✔ Helyes: 0</span>
+    <span class="pill pill-err" id="scoreErr">✘ Helytelen: 0</span>
+    <span class="pill pill-tot" id="scoreTot">Megválaszolt: 0 / 18</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progBar" style="width:0%"></div></div>
+  <div id="qlist"></div>
+  <div class="result-div" id="resultDiv">
+    <h2>Teszt befejezve!</h2>
+    <div class="big-score" id="finalScore">0/18</div>
+    <p id="finalMsg"></p>
+    <button class="restart-btn" onclick="restart()">Újrakezdés</button>
+  </div>
+</div>
+<script>
+var QS = [
+  {
+    type:'single',
+    q:'1. Szeretnénk elérni, hogy a balra úsztatott kép ne lógjon ki a tárolóelemből.\n⚠️\n\nMelyik Bootstrap stílust helyeznéd el a tárolóelemre, amely megoldhatja a problémát?',
+    opts:[
+      'overflow-y',
+      'clearfix',
+      'clear',
+      'overflow-visible',
+      'overflow-y-hidden'
+    ],
+    correct:1,
+    exp:'A <strong>helyes válasz: b) clearfix</strong>. A Bootstrap <code>clearfix</code> osztálya egy <code>::after</code> pszeudo-elemet alkalmaz a szülőre, amely törli a float-ot, így a szülő elem magasságába beleszámítanak a float-olt gyermekelemek magasságai is.',
+    expWrong:{0:'Az overflow-y a függőleges túlcsordulást kezeli, nem a float-ot.',2:'A clear tulajdonság float-os elemek után helyezendő el, nem a szülőre.',3:'Az overflow-visible az alapértelmezett viselkedés, nem oldja meg a float kiszakadást.',4:'Az overflow-y-hidden nem Bootstrap osztály.'}
+  },
+  {
+    type:'single',
+    q:'2. A "előtte" képen a leírás szerint egy tökéletes kört alkotna az őz, ugyanakkor ez valamiért nem teljesül. Az oldal Bootstrapet is használ. Hogyan lehetne megoldani, hogy tényleg kerek legyen, mint ahogy az "utána" képen látható?\n⚠️\n\nHTML: &lt;img src="oz.jpg" alt="Őz" class="img-thumbnail rounded-circle"&gt;',
+    opts:[
+      'Le kell vágni a képet, hogy az oldalak aránya 1:1 legyen!',
+      'A rounded-circle helyett a rounded-pill osztályt kellene alkalmazni.',
+      'A rounded-circle helyett simán a rounded osztályt kellene alkalmazni.',
+      'Ki kell törölni az img-thumbnail osztályt.'
+    ],
+    correct:0,
+    exp:'A <strong>helyes válasz: a)</strong>. A <code>rounded-circle</code> osztály <code>border-radius: 50%</code>-ot ad. Ha a kép nem négyzetes (1:1 arányú), ellipszis lesz az eredmény, nem kör. A megoldás: a képet 1:1 arányúra kell vágni.',
+    expWrong:{1:'A rounded-pill erősen lekerekített sarkokat ad (stadium alak), nem kört.',2:'A rounded osztály enyhén lekerekített sarkokat ad, nem kört.',3:'Az img-thumbnail törlése nem oldja meg a problémát – az arány a hibás.'}
+  },
+  {
+    type:'single',
+    q:'3. Az alábbi HTML kód egy Bootstrap 5.3-as keretrendszerrel készített menüsávot jelenít meg. Hogyan oldható meg, hogy az előtte állapotból az utána állapotba kerüljön?\n⚠️',
+    opts:[
+      'Hozzá kell adni a text-white osztályt a nav elem osztályaihoz.',
+      'Hozzá kell adni a nav elemhez a data-bs-theme attribútumot "light" értékkel.',
+      'Ki kell törölni a navbar-expand osztályt a nav elem osztályai közül.',
+      'Hozzá kell adni a nav elemhez a data-bs-theme attribútumot "dark" értékkel.',
+      'Hozzá kell adni a text-dark osztályt a nav elem osztályaihoz.',
+      'Ki kell törölni a bg-body-tertiary osztályt a nav elem osztályai közül.'
+    ],
+    correct:3,
+    exp:'A <strong>helyes válasz: d)</strong>. Bootstrap 5.3-tól a sötét téma beállítása a <code>data-bs-theme="dark"</code> attribútummal történik, amelyet a nav elemre adva az egész navbar sötét témájú lesz.',
+    expWrong:{0:'A text-white csak a szöveg színét teszi fehérré, de nem állítja be a teljes sötét témát.',1:'A data-bs-theme="light" a világos témát adja meg, nem a sötétet.',2:'A navbar-expand osztály a kinyíló/összecsukódó viselkedést szabályozza, nem a színt.',4:'A text-dark sötét szöveget ad, ami ellentétes a kívánt hatással.',5:'A bg-body-tertiary törlése nem eredményezi a kívánt sötét megjelenést.'}
+  },
+  {
+    type:'single',
+    q:'4. A table>tr*3>td*3 emmettel generálunk le egy 3x3-as táblázatot, amelyre a következő formázásokat alkalmazzuk.\n⚠️\n\nMilyen színű lesz a táblázat 3. sorának 3. cellája?',
+    opts:[
+      'green',
+      'purple',
+      'pink',
+      'blue',
+      'yellow'
+    ],
+    correct:1,
+    exp:'A <strong>helyes válasz: b) purple</strong>. A CSS specificitások: <code>td:nth-child(odd)</code> → (0,1,1), <code>td</code> → (0,0,1), <code>tr</code> → (0,0,1), <code>table</code> → (0,0,1), <code>tr:last-child</code> → (0,1,1). A 3. sor 3. cellájára: <code>td:nth-child(odd)</code> illeszkedik (3. páratlan), specificitása (0,1,1). A <code>tr:last-child</code> is illeszkedne (0,1,1), de ez a tr-re vonatkozik, nem a td-re. A td-re vonatkozó legerősebb szabály a <code>td:nth-child(odd)</code> → purple.',
+    expWrong:{0:'A green szín a td{background-color:green} szabálytól jönne, amelynek kisebb (0,0,1) a specificitása.',2:'A pink a table{background-color:pink} szabály, legkisebb specificitású.',3:'A blue a tr{background-color:blue} szabály, ami a sorra vonatkozik, de a td felülírja.',4:'A yellow a tr:last-child-tól jönne, de az a tr-re vonatkozik, nem a td-re.'}
+  },
+  {
+    type:'single',
+    q:'5. Melyik formázással érhető el, hogy egy kétszintű felsorolásnak az 1. szintjén ne legyen listajel, de a 2. szinten az alapértelmezett listajel legyen látható?\n⚠️',
+    opts:[
+      'li{list-style-type: none}\nul>li>ul>li{\n    list-style-type: inherit;\n}',
+      'ul{list-style-type: none}\nul>li>ul>li{\n    list-style-type: inherit;\n}',
+      'li{list-style-type: none}\nul>li{\n    list-style-type: inherit;\n}',
+      'ul li{list-style-type: none}\nul>li>ul>li{\n    list-style-type: inherit;\n}'
+    ],
+    correct:0,
+    exp:'A <strong>helyes válasz: a)</strong>. Az <code>li{list-style-type: none}</code> minden listaelemről eltávolítja a markert. Az <code>ul>li>ul>li{ list-style-type: inherit; }</code> a második szintű li elemekre visszaállítja az öröklött értéket – mivel a második szintű ul-re nincs none megadva, az inherit az alapértelmezett disc értéket hozza vissza.',
+    expWrong:{1:'Az ul{none} örökléssel minden li-re érvényes. Az ul>li>ul>li{ inherit } visszahozza az ul-ről örökölt none értéket, nem az alapértelmezettet.',2:'Az li{none} és ul>li{inherit} kombináció az első szintű li-kre adja vissza az öröklött értéket (az ul alapértéke), ami nem none, tehát az első szintnek is lesz markere.',3:'Az ul li{none} minden beágyazott li-re érvényes. Az ul>li>ul>li{inherit} visszaadja a none-t, mert az örökölt érték none lesz.'}
+  },
+  {
+    type:'single',
+    q:'6. Az oldalon egy tárolóelemnek a következő formázásokat állítottuk be, valamint háttérképként egy seamless képet állítottunk be.\n⚠️\n\nA seamless kép ismétlődése esetén nem lehet látni, hogy hol van a kép széle. De a mintán is látható, hogy most ez nem teljesül.\n\nA background-repeat melyik értéke nem teszi lehetővé, hogy illeszkedjen a kép egymáshoz, ha a mérete arányaiban nem akkora, mint a tárolóelem mérete?',
+    opts:[
+      'repeat',
+      'round',
+      'inherit',
+      'space',
+      'no-repeat'
+    ],
+    correct:3,
+    exp:'A <strong>helyes válasz: d) space</strong>. A <code>space</code> érték egyenlő távolságokra helyezi el a képeket úgy, hogy azok ne legyenek levágva – de ez hézagokat hagyhat köztük, tehát nem garantál hézagmentes illeszkedést. A <code>round</code> átméretezi a képet, hogy pontosan illeszkedjen.',
+    expWrong:{0:'A repeat egyszerűen ismétli a képet, de levághatja a szélén, ezért seamless képnél látszhat a határvonal.',1:'A round átméretezi a képet, hogy pontosan hézagmentesen illeszkedjen – ez a megfelelő.',2:'Az inherit örökli a szülő értékét, ez a vizsgált érték szempontjából nem releváns.',4:'A no-repeat egyáltalán nem ismétli a képet, nincs ismétlési probléma.'}
+  },
+  {
+    type:'single',
+    q:'7. Az alábbi CSS kódot alkalmazva milyen betűtípussal jelenik meg nyomtatásban a bekezdés szövege, és miért?\n⚠️',
+    opts:[
+      'A bekezdés szövege nyomtatásban talpatlan lesz a media query-ben meghatározott font-family: serif; miatt.',
+      'A bekezdés szövege nyomtatásban talpas lesz a media query-ben meghatározott font-family: serif; miatt.',
+      'A bekezdés szövege nyomtatásban talpas lesz, mert a font-family: sans-serif; van később.',
+      'A bekezdés szövege nyomtatásban talpatlan lesz, mert a font-family: sans-serif; van később.'
+    ],
+    correct:1,
+    exp:'A <strong>helyes válasz: b)</strong>. A <code>@media print</code> blokk nyomtatáskor aktiválódik, és az abban lévő <code>p { font-family: serif; }</code> szabály közvetlenül vonatkozik a p elemre, ezért nyomtatásban talpas (serif) betűtípussal jelenik meg.',
+    expWrong:{0:'Ez az ellentéte a helyes válasznak: a serif talpas betűtípust jelent, nem talpatlan.',2:'A body-ra vonatkozó sans-serif szabály öröklődéssel hat – de a @media print-en belüli közvetlen p szabály erősebb.',3:'A sans-serif nem érvényesül, mert a @media print szabály magasabb prioritású a közvetlen p elemre.'}
+  },
+  {
+    type:'single',
+    q:'8. A megbízó szeretné a pdf kiterjesztésű fájlokra mutató hivatkozásokat kiemelni. Melyik kijelölő illeszkedik a legjobban a feladathoz?\n⚠️',
+    opts:[
+      'a[href ^= ".pdf"]',
+      'a[href |= ".pdf"]',
+      'a[href $= ".pdf"]',
+      'a[href *= ".pdf"]',
+      'a[href ~= ".pdf"]'
+    ],
+    correct:2,
+    exp:'A <strong>helyes válasz: c) a[href $= ".pdf"]</strong>. A <code>$=</code> operátor a "végződik ezzel" attribútumszelektor. Pontosan azokat a linkeket választja ki, amelyek href attribútuma <code>.pdf</code>-re végződik.',
+    expWrong:{0:'A ^= "kezdődik ezzel" operátor – az href elején keresi a .pdf szöveget.',1:'A |= operátor pontosan egyenlő értéket vagy kötőjellel kezdődő előtagot keres.',3:'A *= "tartalmazza" operátor – bárhol előforduló .pdf-et keres, pl. a "pdfinfo.html" is illeszkedne.',4:'A ~= "szóközel" operátor – szóközzel elválasztott értékek között keresi a .pdf-et.'}
+  },
+  {
+    type:'single',
+    q:'9. Milyen színű lesz a félkövér szöveg háttérszíne?\n⚠️',
+    opts:[
+      'A currentColor az adott elem háttérszínét veszi figyelembe, így limegreen színű lesz.',
+      'A currentColor a gyökérelem háttérszínét veszi figyelembe, így darkred színű lesz.',
+      'A currentColor a szegély színét veszi figyelembe, így red színű lesz.',
+      'A currentColor a gyökérelem szövegszínét veszi figyelembe, így orange színű lesz.',
+      'A currentColor az adott elem szövegszínét veszi figyelembe, így black színű lesz.',
+      'A currentColor az szülőelem szövegszínét veszi figyelembe, így cyan színű lesz.'
+    ],
+    correct:4,
+    exp:'A <strong>helyes válasz: e)</strong>. A <code>currentColor</code> kulcsszó mindig az adott elem saját (computed) <code>color</code> tulajdonságát veszi figyelembe. A <code>b</code> elemen <code>color: black</code> van közvetlenül megadva, ezért <code>background-color: currentColor</code> = <code>background-color: black</code>.',
+    expWrong:{0:'A currentColor nem a háttérszínt, hanem a szövegszínt (color tulajdonság) veszi figyelembe.',1:'A currentColor nem a gyökérelem, hanem az adott elem color értékét nézi.',2:'A currentColor nem a border-color-t, hanem a color tulajdonságot veszi figyelembe.',3:'A gyökérelem szövegszíne orange, de a currentColor az adott elem saját color-ját nézi.',5:'A szülőelem szövegszíne cyan lenne (p-ből örökölné), de a b elemnek explicit color: black van megadva.'}
+  },
+  {
+    type:'single',
+    q:'10. A mintán látható táblázatot szeretnénk elérni. A CodePen linken látható a kiindulási állapot.\n\nHogyan lehet kijavítani a hibát, hogy a mintán látható eredményt kapjuk?\n⚠️',
+    opts:[
+      'Az &amp;nbsp; karakterek törlésével.',
+      'Az &amp;nbsp; tartalmú cella törlésével.',
+      'A colspan attribútum értékét 3-ra kell állítani.',
+      'Az &amp;nbsp; helyére kell írni a "felett" szót, és az eredeti helyéről törölni.'
+    ],
+    correct:1,
+    exp:'A <strong>helyes válasz: b)</strong>. A mintán az utolsó sor "30 felett" szövege egyetlen cellában szerepel, a mellette lévő üres (<code>&amp;nbsp;</code> tartalmú) cellát kell törölni, és a "30 felett" cellán <code>colspan="2"</code>-t beállítani, hogy a két oszlopot lefedje.',
+    expWrong:{0:'Az &amp;nbsp; karakterek törlése eltávolítja a felesleges szóközt a cellából, de maga a cella megmarad.',2:'A colspan értékét 3-ra kellene állítani csak akkor, ha a sor minden 3 oszlopot lefedne – de a minta szerint csak 2 cella von össze.',3:'A "felett" szó beírása és az &amp;nbsp; törlése megoldhatja a tartalmat, de a felesleges cellát is törölni kell.'}
+  },
+  {
+    type:'fill',
+    q:'11. Két képet helyeztek el egymás alatt: a felső egy mosómedvét (class="a" divben), az alsó egy pillangót (class="b" divben) mutat.\n⚠️\n\nHány képpont távolság lesz a felső kép alja és az alsó kép teteje között?\n\nVálasz:',
+    blanks:['Távolság (px):'],
+    correctFill:['50'],
+    exp:'A <strong>helyes válasz: 50</strong>. A felső (.a) div-en <code>margin-bottom: 50px</code>, az alsó (.b) div-en <code>margin-top: 30px</code> van. Blokk-szintű elemek között a margók összeomlanak (margin collapse): <code>max(50, 30) = 50px</code>.'
+  },
+  {
+    type:'single',
+    q:'12. A következő ábrán láthatod az oldal HTML DOM szerkezetét:\n⚠️\n\nIgaz-e a következő állítás?\n\nA span:first-child{} és a span:first-of-type{} stílusok formázásai a fenti HTML DOM összes span elemét megformázza.',
+    opts:[
+      'Igaz',
+      'Hamis'
+    ],
+    correct:1,
+    exp:'A <strong>helyes válasz: b) Hamis</strong>. A <code>p</code> elemen belül a <code>strong</code> elem az első gyermek, ezért a <code>p</code>-n belüli <code>span</code> NEM illeszkedik a <code>span:first-child</code> selectorra (mert nem ő az első gyerek). A <code>span:first-of-type</code> viszont igen (első span a p-n belül). Tehát a két selector együttesen sem formázza meg az összes span elemet azonos módon.',
+    expWrong:{0:'Az állítás hamis, mert a p elemen belüli span nem first-child (a strong megelőzi), így a span:first-child nem vonatkozik rá.'}
+  },
+  {
+    type:'match',
+    q:'13. A web fejlődése során előfordulnak változások. Az interneten rengeteg anyag található a témakörben, ugyanakkor ki kell tudni szűrni az elavult megvalósításokat.\n\nKösd össze, hogy melyik elavult attribútumot hogyan lehet helyettesíteni!',
+    pairs:[
+      ['&lt;table align="right"&gt;&lt;/table&gt;', '&lt;table cellpadding="5"&gt;&lt;/table&gt;', '&lt;table cellspacing="5"&gt;&lt;/table&gt;'],
+      ['table {float: right;}', 'table {align: right;}', 'table {border-spacing: 5px;}', 'table {align: left;}', 'td, th {cell-padding: 5px;}', 'table {cell-spacing: 5px;}', 'td, th {padding: 5px;}', 'table {float: left;}']
+    ],
+    correctPairs:[0, 6, 2],
+    exp:'<strong>Helyes párosítások:</strong><br>• &lt;table align="right"&gt; → table {float: right;}<br>• &lt;table cellpadding="5"&gt; → td, th {padding: 5px;}<br>• &lt;table cellspacing="5"&gt; → table {border-spacing: 5px;}'
+  },
+  {
+    type:'single',
+    q:'14. Az oldalon elhelyeztük a következő linket.\n\n&lt;a href="info.pdf" download="false"&gt;További információ&lt;/a&gt;\n\nMi történik, ha rákattintunk a hivatkozásra?',
+    opts:[
+      'Nem lehet letölteni, csak megnyitja a böngészőbe a dokumentumot.',
+      'Inaktív a link, mert le van tiltva a letöltés.',
+      'Letölti a pdf fájlt info névvel.',
+      'Letölti a pdf fájlt false névvel.'
+    ],
+    correct:3,
+    exp:'A <strong>helyes válasz: d)</strong>. A <code>download</code> attribútum jelenléte önmagában elindítja a letöltést – az attribútum értéke a fájl nevét határozza meg. Mivel <code>download="false"</code>, a fájl letöltődik <strong>false</strong> névvel.',
+    expWrong:{0:'A download attribútum jelenléte letöltést vált ki, nem megnyitást.',1:'A download="false" nem tiltja le a letöltést – a "false" szöveg az attribútum értéke, nem logikai hamis.',2:'A fájl neve nem info, hanem a download attribútum értéke adja a nevet: false.'}
+  },
+  {
+    type:'single',
+    q:'15. Az alábbi HTML kódrészletet tartalmazza az egyik munkatársam oldala, ahol a kép és a HTML fájl azonos mappában vannak. Feltöltötte az example.com oldalra és a kép megjelenik helyesen.\n\nLementettem a gépemre a C:\\Users\\Munka\\Asztal-ra, majd dupla kattintással megnyitottam a fájlt.\n\nNekem nem jelent meg a kép. Miért? Mi lehet a probléma?\n\nHTML: &lt;img src="/tengerpart.jpg" alt="Naplemente a tengerparton"&gt;',
+    opts:[
+      'A hivatkozás helyes, így a képnek meg kell jelennie. A hiba csak az lehet, hogy a kép nem lett letöltve.',
+      'A hivatkozás hibás, mert a ./tengerpart.jpg lenne a helyes megoldás.',
+      'A hivatkozás hibás, mert a ../tengerpart.jpg lenne a helyes megoldás.',
+      'A hivatkozás hibás, mert a C://tengerpart.jpg lenne a helyes megoldás.'
+    ],
+    correct:1,
+    exp:'A <strong>helyes válasz: b)</strong>. A <code>/tengerpart.jpg</code> abszolút elérési út a gyökérkönyvtártól indul. Szerveren ez az example.com gyökerét jelenti (helyes). Lokálisan megnyitva ez a fájlrendszer gyökerét (pl. C:\\) jelenti, ahol a kép nem található. A helyes relatív hivatkozás <code>./tengerpart.jpg</code> lenne.',
+    expWrong:{0:'A hivatkozás nem helyes lokálisan: a / a fájlrendszer gyökerét jelenti helyi megnyitásnál.',2:'A ../ az egy szinttel feljebb lévő mappát jelöli, ami szintén nem megfelelő, ha a kép azonos mappában van.',3:'A C:// nem érvényes URL formátum.'}
+  },
+  {
+    type:'single',
+    q:'16. Mi a kód eredménye?\n\n"use strict"\n\nlet x, y = "null";\nconsole.log(Number(x == y));',
+    opts:[
+      'elszáll hibával, mert az x-nek nincs értéke',
+      'false',
+      '1',
+      'true',
+      '0'
+    ],
+    correct:4,
+    exp:'A <strong>helyes válasz: e) 0</strong>. Az <code>x</code> értéke <code>undefined</code> (deklarálva, de nem inicializálva). Az <code>y</code> értéke a <code>"null"</code> string. Az <code>undefined == "null"</code> összehasonlítás <code>false</code>-t ad. A <code>Number(false)</code> = <code>0</code>.',
+    expWrong:{0:'"use strict" módban is érvényes az inicializálatlan változó deklaráció, az x értéke undefined lesz, nem dob hibát.',1:'A Number() konverziót végez: Number(false) = 0, nem "false" string.',2:'A Number(false) = 0, nem 1.',3:'Az összehasonlítás eredménye false, nem true.'}
+  },
+  {
+    type:'multi',
+    q:'17. Az ábrán láthatod a kiindulási állapotot, valamint hogy mit szeretnénk kiírni a Consolra.\n⚠️\n\nA ... helyére mely utasítások jöhetnek szóba, amelyekkel elérheted a kívánt célt?',
+    opts:[
+      'let result = monkeys.reduce((x,y)=> x + y);',
+      'let result = monkeys[2] + monkeys[1] + monkeys[0];',
+      'let result = monkeys.toReversed().join(\'\');',
+      'let result = monkeys.toReversed().forEach((x,y)=>x+y);',
+      'let result = \'\'; for(let i = 1; i <= monkeys.length; i++){ result += monkeys[i-1]; }'
+    ],
+    correct:[1,2],
+    exp:'A <strong>helyes válaszok: b) és c)</strong>. A cél a majmok fordított sorrendű összefűzése (monkeys[2]+monkeys[1]+monkeys[0]).<br>• <code>b)</code> monkeys[2]+monkeys[1]+monkeys[0] → fordított sorrend ✓<br>• <code>c)</code> toReversed() megfordítja a tömböt, join összefűzi → fordított sorrend ✓<br>• <code>a)</code> reduce balról jobbra fűz össze → eredeti sorrend ✗<br>• <code>d)</code> forEach nem ad vissza értéket, result undefined lesz ✗<br>• <code>e)</code> for ciklus monkeys[i-1] → eredeti sorrend ✗',
+    expWrong:{0:'A reduce balról jobbra fűzi össze az elemeket → eredeti sorrendet ad, nem fordítottat.',3:'A forEach nem tér vissza értékkel (undefined), result undefined lesz.',4:'A for ciklus i=1-től length-ig, monkeys[i-1] → eredeti sorrendben fűz össze.'}
+  },
+  {
+    type:'fill',
+    q:'18. Tanulmányozd az alábbi beállításokat, amelyek az oldalra érvényesek!\n⚠️\n\nMilyen színű szegéllyel jelenik meg a kép, ha már a JavaScript kód is garantáltan lefutott?\nA színt írd be a beviteli mezőbe!',
+    blanks:['Szegély színe:'],
+    correctFill:['green'],
+    exp:'A <strong>helyes válasz: green</strong>. A <code>border: 10px solid</code> szín nélkül → <code>currentColor</code>-t használ. A JS lefutása után <code>document.querySelector(\'div\').style.color = "green"</code> az inline stílust green-re állítja a div-en – ez a legmagasabb specificitású stílus. Az img örökli ezt a green-t → <code>currentColor = green</code> → a szegély zöld.'
+  }
+];
+
+var total = QS.length;
+var answered = 0;
+var correct = 0;
+var wrong = 0;
+var state = [];
+
+function init() {
+  answered = 0; correct = 0; wrong = 0; state = [];
+  for (var i = 0; i < total; i++) { state.push(null); }
+  render();
+  updateScore();
+  document.getElementById('resultDiv').style.display = 'none';
+}
+
+function render() {
+  var html = '';
+  for (var i = 0; i < total; i++) {
+    var q = QS[i];
+    html += '<div class="card" id="card' + i + '">';
+    html += '<span class="qnum">' + (i + 1) + '</span>';
+
+    var qlines = q.q.split('\n');
+    var imgNoteShown = false;
+    var qtextLines = [];
+    for (var li = 0; li < qlines.length; li++) {
+      if (qlines[li].indexOf('⚠️') !== -1) { imgNoteShown = true; }
+      else { qtextLines.push(qlines[li]); }
+    }
+    if (imgNoteShown) {
+      html += '<div class="img-note">📄 A kérdést lásd az eredeti feladatlapban!</div>';
+    }
+    html += '<div class="qtext">' + qtextLines.join('<br>') + '</div>';
+
+    if (q.type === 'single') {
+      for (var j = 0; j < q.opts.length; j++) {
+        var letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        html += '<button class="opt" id="opt' + i + '_' + j + '" onclick="pickSingle(' + i + ',' + j + ')">' + letters[j] + ') ' + q.opts[j] + '</button>';
+      }
+      html += '<div class="exp-box" id="exp' + i + '"></div>';
+    } else if (q.type === 'multi') {
+      for (var j = 0; j < q.opts.length; j++) {
+        var letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        html += '<button class="opt" id="opt' + i + '_' + j + '" onclick="toggleMulti(' + i + ',' + j + ')">' + letters[j] + ') ' + q.opts[j] + '</button>';
+      }
+      html += '<button class="chk-btn" id="chk' + i + '" onclick="checkMulti(' + i + ')">Ellenőrzés</button>';
+      html += '<div class="exp-box" id="exp' + i + '"></div>';
+    } else if (q.type === 'fill') {
+      for (var j = 0; j < q.blanks.length; j++) {
+        html += '<label style="display:block;margin-bottom:4px;font-size:.9rem;color:#555">' + q.blanks[j] + '</label>';
+        html += '<input class="fill-inp" id="fill' + i + '_' + j + '" type="text" autocomplete="off" onkeydown="fillKey(event,' + i + ')">';
+      }
+      html += '<button class="chk-btn" id="chk' + i + '" onclick="checkFill(' + i + ')">Ellenőrzés</button>';
+      html += '<div class="exp-box" id="exp' + i + '"></div>';
+    } else if (q.type === 'match') {
+      var lefts = q.pairs[0];
+      var rights = q.pairs[1];
+      for (var j = 0; j < lefts.length; j++) {
+        html += '<div class="match-row">';
+        html += '<span class="match-label">' + lefts[j] + '</span>';
+        html += '<select class="match-sel" id="match' + i + '_' + j + '">';
+        html += '<option value="">— válassz —</option>';
+        for (var k = 0; k < rights.length; k++) {
+          html += '<option value="' + k + '">' + (k + 1) + '. ' + rights[k] + '</option>';
+        }
+        html += '</select>';
+        html += '</div>';
+      }
+      html += '<button class="chk-btn" id="chk' + i + '" onclick="checkMatch(' + i + ')">Ellenőrzés</button>';
+      html += '<div class="exp-box" id="exp' + i + '"></div>';
+    }
+    html += '</div>';
+  }
+  document.getElementById('qlist').innerHTML = html;
+}
+
+var multiSel = [];
+for (var mi = 0; mi < 20; mi++) { multiSel.push([]); }
+
+function pickSingle(qi, oi) {
+  if (state[qi] !== null) return;
+  var q = QS[qi];
+  var isCorrect = (oi === q.correct);
+  state[qi] = isCorrect ? 'correct' : 'wrong';
+  if (isCorrect) { correct++; } else { wrong++; }
+  answered++;
+  for (var j = 0; j < q.opts.length; j++) {
+    var btn = document.getElementById('opt' + qi + '_' + j);
+    btn.disabled = true;
+    if (j === q.correct) { btn.classList.add('correct'); }
+    else if (j === oi && !isCorrect) { btn.classList.add('wrong'); }
+  }
+  showExp(qi, isCorrect, oi);
+  updateScore();
+  checkDone();
+}
+
+function toggleMulti(qi, oi) {
+  if (state[qi] !== null) return;
+  var btn = document.getElementById('opt' + qi + '_' + oi);
+  var idx = multiSel[qi].indexOf(oi);
+  if (idx === -1) {
+    multiSel[qi].push(oi);
+    btn.style.background = '#e8f0fe';
+    btn.style.borderColor = '#3a6fd8';
+  } else {
+    multiSel[qi].splice(idx, 1);
+    btn.style.background = '';
+    btn.style.borderColor = '';
+  }
+}
+
+function checkMulti(qi) {
+  if (state[qi] !== null) return;
+  var q = QS[qi];
+  var sel = multiSel[qi].slice().sort(function(a,b){return a-b;});
+  var cor = q.correct.slice().sort(function(a,b){return a-b;});
+  var isCorrect = (sel.length === cor.length);
+  if (isCorrect) {
+    for (var x = 0; x < sel.length; x++) {
+      if (sel[x] !== cor[x]) { isCorrect = false; break; }
+    }
+  }
+  state[qi] = isCorrect ? 'correct' : 'wrong';
+  if (isCorrect) { correct++; } else { wrong++; }
+  answered++;
+  document.getElementById('chk' + qi).disabled = true;
+  for (var j = 0; j < q.opts.length; j++) {
+    var btn = document.getElementById('opt' + qi + '_' + j);
+    btn.disabled = true;
+    btn.style.background = '';
+    btn.style.borderColor = '';
+    var inCor = (q.correct.indexOf(j) !== -1);
+    var inSel = (multiSel[qi].indexOf(j) !== -1);
+    if (inCor) { btn.classList.add('correct'); }
+    else if (inSel && !inCor) { btn.classList.add('wrong'); }
+  }
+  showExp(qi, isCorrect, -1);
+  updateScore();
+  checkDone();
+}
+
+function fillKey(e, qi) {
+  if (e.key === 'Enter') { checkFill(qi); }
+}
+
+function checkFill(qi) {
+  if (state[qi] !== null) return;
+  var q = QS[qi];
+  var allCorrect = true;
+  for (var j = 0; j < q.blanks.length; j++) {
+    var inp = document.getElementById('fill' + qi + '_' + j);
+    var val = inp.value.trim().toLowerCase();
+    var expected = q.correctFill[j].toLowerCase();
+    if (val !== expected) { allCorrect = false; }
+  }
+  state[qi] = allCorrect ? 'correct' : 'wrong';
+  if (allCorrect) { correct++; } else { wrong++; }
+  answered++;
+  document.getElementById('chk' + qi).disabled = true;
+  for (var j = 0; j < q.blanks.length; j++) {
+    var inp = document.getElementById('fill' + qi + '_' + j);
+    inp.disabled = true;
+    var val = inp.value.trim().toLowerCase();
+    var expected = q.correctFill[j].toLowerCase();
+    if (val === expected) { inp.classList.add('correct'); }
+    else {
+      inp.classList.add('wrong');
+      inp.value = inp.value + ' (helyes: ' + q.correctFill[j] + ')';
+    }
+  }
+  showExp(qi, allCorrect, -1);
+  updateScore();
+  checkDone();
+}
+
+function checkMatch(qi) {
+  if (state[qi] !== null) return;
+  var q = QS[qi];
+  var allCorrect = true;
+  for (var j = 0; j < q.pairs[0].length; j++) {
+    var sel = document.getElementById('match' + qi + '_' + j);
+    var val = parseInt(sel.value);
+    if (isNaN(val) || val !== q.correctPairs[j]) { allCorrect = false; }
+  }
+  state[qi] = allCorrect ? 'correct' : 'wrong';
+  if (allCorrect) { correct++; } else { wrong++; }
+  answered++;
+  document.getElementById('chk' + qi).disabled = true;
+  for (var j = 0; j < q.pairs[0].length; j++) {
+    var sel = document.getElementById('match' + qi + '_' + j);
+    sel.disabled = true;
+    var val = parseInt(sel.value);
+    if (val === q.correctPairs[j]) { sel.classList.add('correct'); }
+    else {
+      sel.classList.add('wrong');
+      var rightText = (q.correctPairs[j] + 1) + '. ' + q.pairs[1][q.correctPairs[j]];
+      var optEl = document.createElement('option');
+      optEl.text = '✓ ' + rightText;
+      optEl.style.color = '#1a5c2a';
+      sel.add(optEl);
+      sel.selectedIndex = sel.options.length - 1;
+    }
+  }
+  showExp(qi, allCorrect, -1);
+  updateScore();
+  checkDone();
+}
+
+function showExp(qi, isCorrect, oi) {
+  var q = QS[qi];
+  var box = document.getElementById('exp' + qi);
+  var html = '';
+  if (isCorrect) {
+    html += '<span class="exp-ok">✔ Helyes!</span> ';
+  } else {
+    html += '<span class="exp-err">✘ Helytelen.</span> ';
+    if (oi >= 0 && q.expWrong && q.expWrong[oi]) {
+      html += q.expWrong[oi] + '<br><br>';
+    }
+  }
+  html += q.exp;
+  box.innerHTML = html;
+  box.classList.add('show');
+}
+
+function updateScore() {
+  document.getElementById('scoreOk').textContent = '✔ Helyes: ' + correct;
+  document.getElementById('scoreErr').textContent = '✘ Helytelen: ' + wrong;
+  document.getElementById('scoreTot').textContent = 'Megválaszolt: ' + answered + ' / ' + total;
+  document.getElementById('progBar').style.width = (answered / total * 100) + '%';
+}
+
+function checkDone() {
+  if (answered < total) return;
+  var pct = Math.round(correct / total * 100);
+  var msg = pct >= 80 ? 'Kiváló eredmény!' : pct >= 60 ? 'Jó munka!' : 'Érdemes még gyakorolni!';
+  document.getElementById('finalScore').textContent = correct + '/' + total + ' (' + pct + '%)';
+  document.getElementById('finalMsg').textContent = msg;
+  document.getElementById('resultDiv').style.display = 'block';
+  document.getElementById('resultDiv').scrollIntoView({behavior:'smooth'});
+}
+
+function restart() {
+  for (var i = 0; i < total; i++) { multiSel[i] = []; }
+  init();
+}
+
+init();
+</script>
+</body>
+</html>
